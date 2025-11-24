@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Defense Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="sidebar">
+            <h1>🏰 Tower Defense</h1>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Gold:</span>
+                    <span id="gold">500</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Lives:</span>
+                    <span id="lives">20</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Wave:</span>
+                    <span id="wave">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Score:</span>
+                    <span id="score">0</span>
+                </div>
+            </div>
+
+            <div class="tower-shop">
+                <h3>Build Towers</h3>
+                <div class="tower-btn" data-tower="basic">
+                    <div class="tower-icon basic-tower"></div>
+                    <span>Basic Tower</span>
+                    <span class="cost">50 💰</span>
+                </div>
+                <div class="tower-btn" data-tower="cannon">
+                    <div class="tower-icon cannon-tower"></div>
+                    <span>Cannon Tower</span>
+                    <span class="cost">100 💰</span>
+                </div>
+                <div class="tower-btn" data-tower="laser">
+                    <div class="tower-icon laser-tower"></div>
+                    <span>Laser Tower</span>
+                    <span class="cost">150 💰</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="startBtn" class="btn-primary">Start Wave</button>
+                <button id="pauseBtn" class="btn-secondary">Pause</button>
+            </div>
+
+            <div id="towerInfo" class="tower-info hidden">
+                <h3>Tower Info</h3>
+                <div id="towerDetails"></div>
+                <button id="upgradeBtn" class="btn-upgrade">Upgrade (50💰)</button>
+                <button id="sellBtn" class="btn-sell">Sell Tower</button>
+                <button id="closeInfoBtn" class="btn-close">Close</button>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <canvas id="gameCanvas"></canvas>
+            <div id="gameOver" class="game-over hidden">
+                <h2>Game Over!</h2>
+                <p>Final Score: <span id="finalScore">0</span></p>
+                <button id="restartBtn" class="btn-primary">Restart</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="sprites.js"></script>
+    <script src="towers.js"></script>
+    <script src="enemies.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+

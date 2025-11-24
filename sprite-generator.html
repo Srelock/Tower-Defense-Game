@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprite Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #3498db;
+        }
+        .controls {
+            background: #2c3e50;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .preview-area {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .sprite-preview {
+            background: #34495e;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .sprite-preview h3 {
+            margin-bottom: 10px;
+            color: #ecf0f1;
+        }
+        canvas {
+            background: #2c3e50;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        .info {
+            background: #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Tower Defense Sprite Generator</h1>
+        
+        <div class="info">
+            <strong>Instructions:</strong> Click the buttons below to generate and download sprite images. 
+            Each sprite will be saved as a PNG file. You can also generate a complete sprite sheet.
+        </div>
+
+        <div class="controls">
+            <h2>Generate Individual Sprites</h2>
+            <button onclick="generateTowerSprites()">Generate All Tower Sprites</button>
+            <button onclick="generateEnemySprites()">Generate All Enemy Sprites</button>
+            <button onclick="generateProjectileSprites()">Generate All Projectile Sprites</button>
+            <button onclick="generateSpriteSheet()">Generate Complete Sprite Sheet</button>
+        </div>
+
+        <div class="preview-area" id="previewArea"></div>
+    </div>
+
+    <script src="sprites.js"></script>
+    <script>
+        // Sprite sizes
+        const SPRITE_SIZE = 64;
+        const TOWER_SIZE = 48;
+        const ENEMY_SIZE = 32;
+        const PROJECTILE_SIZE = 16;
+
+        // Create a temporary canvas for rendering
+        function createCanvas(width, height) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            return canvas;
+        }
+
+        // Download image as PNG
+        function downloadImage(canvas, filename) {
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Draw tower sprite
+        function drawTowerSprite(ctx, type, level) {
+            const size = TOWER_SIZE;
+            const x = size;
+            const y = size;
+            
+            ctx.clearRect(0, 0, size * 2, size * 2);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(0, 0, size * 2, size * 2);
+            
+            // Draw tower base
+            ctx.fillStyle = '#2c3e50';
+            ctx.beginPath();
+            ctx.arc(x, y, size + 6, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw tower based on type
+            if (type === 'basic') {
+                drawBasicTower(ctx, x, y, size, level);
+            } else if (type === 'cannon') {
+                drawCannonTower(ctx, x, y, size, level);
+            } else if (type === 'laser') {
+                drawLaserTower(ctx, x, y, size, level);
+            }
+        }
+
+        function drawBasicTower(ctx, x, y, size, level) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#2ecc71');
+            gradient.addColorStop(0.5, '#27ae60');
+            gradient.addColorStop(1, '#229954');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#1e8449';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#154360';
+            ctx.beginPath();
+            ctx.arc(x, y - size/2, size * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#1a5276';
+            ctx.fillRect(x - size * 0.15, y - size * 0.6, size * 0.3, size * 0.2);
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.3, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawCannonTower(ctx, x, y, size, level) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#ec7063');
+            gradient.addColorStop(0.5, '#e74c3c');
+            gradient.addColorStop(1, '#c0392b');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#a93226';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#34495e';
+            ctx.beginPath();
+            ctx.arc(x, y - size * 0.7, size * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(x - size * 0.2, y - size * 0.9, size * 0.4, size * 0.15);
+            
+            ctx.fillStyle = '#1a252f';
+            ctx.beginPath();
+            ctx.arc(x, y - size * 0.95, size * 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.3, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawLaserTower(ctx, x, y, size, level) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#5dade2');
+            gradient.addColorStop(0.5, '#3498db');
+            gradient.addColorStop(1, '#2980b9');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#1f618d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#85c1e9';
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#aed6f1';
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#5dade2';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 0.6;
+            for (let i = 0; i < 2; i++) {
+                ctx.beginPath();
+                ctx.arc(x, y, size * 0.6 + i * 3, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1.0;
+            
+            ctx.fillStyle = '#1abc9c';
+            ctx.beginPath();
+            ctx.arc(x, y - size * 0.5, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.3, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Draw enemy sprite
+        function drawEnemySprite(ctx, type) {
+            const size = ENEMY_SIZE;
+            const x = size;
+            const y = size;
+            
+            ctx.clearRect(0, 0, size * 2, size * 2);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(0, 0, size * 2, size * 2);
+            
+            if (type === 'basic') {
+                drawBasicEnemy(ctx, x, y, size);
+            } else if (type === 'fast') {
+                drawFastEnemy(ctx, x, y, size);
+            } else if (type === 'tank') {
+                drawTankEnemy(ctx, x, y, size);
+            } else if (type === 'boss') {
+                drawBossEnemy(ctx, x, y, size);
+            }
+        }
+
+        function drawBasicEnemy(ctx, x, y, size) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#ec7063');
+            gradient.addColorStop(0.7, '#e74c3c');
+            gradient.addColorStop(1, '#c0392b');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#a93226';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.2, size * 0.15, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.3, y - size * 0.2, size * 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.2, size * 0.08, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.3, y - size * 0.2, size * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#a93226';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y + size * 0.2, size * 0.2, 0, Math.PI);
+            ctx.stroke();
+        }
+
+        function drawFastEnemy(ctx, x, y, size) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#5dade2');
+            gradient.addColorStop(0.7, '#3498db');
+            gradient.addColorStop(1, '#2980b9');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#1f618d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.strokeStyle = '#5dade2';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.6, y - size * 0.3);
+            ctx.lineTo(x - size * 0.9, y - size * 0.6);
+            ctx.moveTo(x + size * 0.6, y - size * 0.3);
+            ctx.lineTo(x + size * 0.9, y - size * 0.6);
+            ctx.stroke();
+            
+            ctx.strokeStyle = '#85c1e9';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(x - size * 0.8 + i * 3, y + size * 0.5);
+                ctx.lineTo(x - size * 0.6 + i * 3, y + size * 0.7);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(x, y - size * 0.2, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(x, y - size * 0.2, size * 0.1, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawTankEnemy(ctx, x, y, size) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#b2babb');
+            gradient.addColorStop(0.7, '#95a5a6');
+            gradient.addColorStop(1, '#7f8c8d');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#566573';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(x, y, size + 3, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.strokeStyle = '#566573';
+            ctx.lineWidth = 2;
+            for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(
+                    x + Math.cos(angle) * size * 0.8,
+                    y + Math.sin(angle) * size * 0.8
+                );
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#5d6d7e';
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawBossEnemy(ctx, x, y, size) {
+            const gradient = ctx.createRadialGradient(x, y - size/3, 0, x, y, size);
+            gradient.addColorStop(0, '#f8c471');
+            gradient.addColorStop(0.5, '#f39c12');
+            gradient.addColorStop(1, '#e67e22');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#d68910';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(x - size * 0.5, y - size - 10, size, 8);
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.5, y - size - 10);
+            ctx.lineTo(x, y - size - 18);
+            ctx.lineTo(x + size * 0.5, y - size - 10);
+            ctx.fill();
+            
+            ctx.fillStyle = '#e74c3c';
+            for (let i = -1; i <= 1; i++) {
+                ctx.beginPath();
+                ctx.arc(x + i * size * 0.25, y - size - 14, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.strokeStyle = '#d68910';
+            ctx.lineWidth = 2;
+            for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 6) {
+                ctx.beginPath();
+                ctx.moveTo(
+                    x + Math.cos(angle) * size * 0.7,
+                    y + Math.sin(angle) * size * 0.7
+                );
+                ctx.lineTo(
+                    x + Math.cos(angle) * size,
+                    y + Math.sin(angle) * size
+                );
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.2, size * 0.2, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.3, y - size * 0.2, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.2, size * 0.12, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.3, y - size * 0.2, size * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Draw projectile sprite
+        function drawProjectileSprite(ctx, type) {
+            const size = PROJECTILE_SIZE;
+            const x = size;
+            const y = size;
+            
+            ctx.clearRect(0, 0, size * 2, size * 2);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(0, 0, size * 2, size * 2);
+            
+            if (type === 'basic') {
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, 6);
+                gradient.addColorStop(0, '#f7dc6f');
+                gradient.addColorStop(0.5, '#f1c40f');
+                gradient.addColorStop(1, '#d4ac0d');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.beginPath();
+                ctx.arc(x - 2, y - 2, 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'cannon') {
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, 7);
+                gradient.addColorStop(0, '#f8c471');
+                gradient.addColorStop(0.5, '#e67e22');
+                gradient.addColorStop(1, '#d35400');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#f39c12';
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.beginPath();
+                ctx.arc(x - 2, y - 2, 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'laser') {
+                ctx.strokeStyle = '#5dade2';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(x - 8, y);
+                ctx.lineTo(x + 8, y);
+                ctx.stroke();
+                
+                ctx.strokeStyle = '#aed6f1';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(x - 8, y);
+                ctx.lineTo(x + 8, y);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        function generateTowerSprites() {
+            const types = ['basic', 'cannon', 'laser'];
+            const levels = [1, 2, 3, 4];
+            
+            types.forEach(type => {
+                levels.forEach(level => {
+                    const canvas = createCanvas(TOWER_SIZE * 2, TOWER_SIZE * 2);
+                    const ctx = canvas.getContext('2d');
+                    drawTowerSprite(ctx, type, level);
+                    downloadImage(canvas, `tower_${type}_level${level}.png`);
+                });
+            });
+            
+            setTimeout(() => alert('All tower sprites generated!'), 500);
+        }
+
+        function generateEnemySprites() {
+            const types = ['basic', 'fast', 'tank', 'boss'];
+            
+            types.forEach(type => {
+                const canvas = createCanvas(ENEMY_SIZE * 2, ENEMY_SIZE * 2);
+                const ctx = canvas.getContext('2d');
+                drawEnemySprite(ctx, type);
+                downloadImage(canvas, `enemy_${type}.png`);
+            });
+            
+            setTimeout(() => alert('All enemy sprites generated!'), 500);
+        }
+
+        function generateProjectileSprites() {
+            const types = ['basic', 'cannon', 'laser'];
+            
+            types.forEach(type => {
+                const canvas = createCanvas(PROJECTILE_SIZE * 2, PROJECTILE_SIZE * 2);
+                const ctx = canvas.getContext('2d');
+                drawProjectileSprite(ctx, type);
+                downloadImage(canvas, `projectile_${type}.png`);
+            });
+            
+            setTimeout(() => alert('All projectile sprites generated!'), 500);
+        }
+
+        function generateSpriteSheet() {
+            const sheetWidth = 800;
+            const sheetHeight = 600;
+            const canvas = createCanvas(sheetWidth, sheetHeight);
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, sheetWidth, sheetHeight);
+            
+            let x = 20;
+            let y = 20;
+            const spacing = 100;
+            
+            // Towers
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('TOWERS', x, y - 5);
+            y += 30;
+            
+            const towerTypes = ['basic', 'cannon', 'laser'];
+            towerTypes.forEach((type, i) => {
+                if (x + TOWER_SIZE * 2 > sheetWidth - 20) {
+                    x = 20;
+                    y += TOWER_SIZE * 2 + 30;
+                }
+                const tempCanvas = createCanvas(TOWER_SIZE * 2, TOWER_SIZE * 2);
+                const tempCtx = tempCanvas.getContext('2d');
+                drawTowerSprite(tempCtx, type, 1);
+                ctx.drawImage(tempCanvas, x, y);
+                ctx.fillStyle = '#aaa';
+                ctx.font = '12px Arial';
+                ctx.fillText(type, x, y + TOWER_SIZE * 2 + 15);
+                x += TOWER_SIZE * 2 + spacing;
+            });
+            
+            // Enemies
+            x = 20;
+            y += TOWER_SIZE * 2 + 50;
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('ENEMIES', x, y - 5);
+            y += 30;
+            
+            const enemyTypes = ['basic', 'fast', 'tank', 'boss'];
+            enemyTypes.forEach(type => {
+                if (x + ENEMY_SIZE * 2 > sheetWidth - 20) {
+                    x = 20;
+                    y += ENEMY_SIZE * 2 + 30;
+                }
+                const tempCanvas = createCanvas(ENEMY_SIZE * 2, ENEMY_SIZE * 2);
+                const tempCtx = tempCanvas.getContext('2d');
+                drawEnemySprite(tempCtx, type);
+                ctx.drawImage(tempCanvas, x, y);
+                ctx.fillStyle = '#aaa';
+                ctx.font = '12px Arial';
+                ctx.fillText(type, x, y + ENEMY_SIZE * 2 + 15);
+                x += ENEMY_SIZE * 2 + spacing;
+            });
+            
+            // Projectiles
+            x = 20;
+            y += ENEMY_SIZE * 2 + 50;
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('PROJECTILES', x, y - 5);
+            y += 30;
+            
+            const projectileTypes = ['basic', 'cannon', 'laser'];
+            projectileTypes.forEach(type => {
+                if (x + PROJECTILE_SIZE * 2 > sheetWidth - 20) {
+                    x = 20;
+                    y += PROJECTILE_SIZE * 2 + 30;
+                }
+                const tempCanvas = createCanvas(PROJECTILE_SIZE * 2, PROJECTILE_SIZE * 2);
+                const tempCtx = tempCanvas.getContext('2d');
+                drawProjectileSprite(tempCtx, type);
+                ctx.drawImage(tempCanvas, x, y);
+                ctx.fillStyle = '#aaa';
+                ctx.font = '12px Arial';
+                ctx.fillText(type, x, y + PROJECTILE_SIZE * 2 + 15);
+                x += PROJECTILE_SIZE * 2 + spacing;
+            });
+            
+            downloadImage(canvas, 'sprite_sheet.png');
+            setTimeout(() => alert('Sprite sheet generated!'), 500);
+        }
+    </script>
+</body>
+</html>
+
